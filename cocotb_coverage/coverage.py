@@ -328,18 +328,6 @@ class CoverItem(object):
         self._bins_callbacks[bins] = callback
 
     @property
-    def size(self):
-        """Return size of the coverage primitive.
-
-        Size of the cover group (or other coverage primitive) is returned. This
-        is a total number of bins associated with assigned weights.
-
-        Returns:
-            int: size of the coverage primitive.
-        """
-        return self._size
-
-    @property
     def coverage(self):
         """Return size of the covered bins in the coverage primitive.
 
