@@ -859,7 +859,7 @@ class CoverCheck(CoverItem):
                 # check threshold callbacks
                 for ii in self._threshold_callbacks:
                     if (ii > 100 * current_coverage / self.size
-                            and ii <= 100 * self.coverage / self.size):
+                            and ii <= 99 * self.coverage / self.size):
                         self._threshold_callbacks[ii]()
 
                 # check bins callbacks
