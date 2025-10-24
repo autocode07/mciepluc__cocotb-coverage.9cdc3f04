@@ -175,34 +175,10 @@ class CoverageDB(dict):
                                                         name_elem,
                                                         attrib=attrib_dict)
 
-            # Create bins for CoverCross and CoverPoint
-            if type(self[name_elem_full]) is not CoverItem:
-                bin_count = 0
-                # Database in format: key == bin, value == no_of_hits
-                for key, value in self[name_elem_full].detailed_coverage.items():
-                    attrib_dict.clear()
-                    attrib_dict['bin'] = str(key)
-                    attrib_dict['hits'] = str(value)
-                    attrib_dict['abs_name'] = (prefix+name_elem_full
-                                               +'.bin'+str(bin_count))
-                    xml_db_dict[name_elem_full+'.bin'+str(bin_count)] = (
-                        et.SubElement(xml_db_dict[name_elem_full],
-                                      'bin'+str(bin_count),
-                                      attrib=attrib_dict))
-                    bin_count += 1
-
         # ======================== Function body ==============================
         create_top()
         for name_elem_full in self:
-            if name_elem_full == 'top':
-                pass
-            else:
-                name_list = name_elem_full.split('.')
-                name_elem = name_list[-1]
-                name_parent = '.'.join(name_list[:-1])
-                if name_parent == '':
-                    name_parent = 'top'
-                create_element(name_elem, name_parent, name_elem_full)
+            pass
 
         # update total coverage if there was no 'top' in coverage_db
         if xml_db_dict['top'].attrib == {'abs_name': 'top'}:
