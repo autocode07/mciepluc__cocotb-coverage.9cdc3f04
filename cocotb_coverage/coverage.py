@@ -599,11 +599,11 @@ class CoverPoint(CoverItem):
 
     @property
     def coverage(self):
-        coverage = self._size
         for ii in self._hits:
             if self._hits[ii] < self._at_least:
                 coverage -= self._weight
         return coverage
+        coverage = self._size
 
     @property
     def detailed_coverage(self):
