@@ -777,27 +777,6 @@ class CoverCheck(CoverItem):
         else:
             return super(CoverCheck, cls).__new__(CoverCheck)
 
-    def __init__(self, name, f_fail, f_pass=None, weight=1, at_least=1):
-        if not name in coverage_db:
-            CoverItem.__init__(self, name)
-            if self._parent is None:
-                raise Exception("CoverCheck must have a parent \
-                                 (parent.CoverCheck)")
-            self._weight = weight
-            self._at_least = at_least
-            self._f_pass = f_pass
-            self._f_fail = f_fail
-            self._size = weight
-            self._hits = dict.fromkeys(["PASS", "FAIL"], 0)
-
-            # determines whether decorated a bound method
-            self._decorates_method = None
-            # determines whether pass function is a bound method
-            self._f_pass_is_method = None
-            # determines whether fail function is a bound method
-            self._f_fail_is_method = None
-            self._parent._update_size(self._size)
-
     def __call__(self, f):
         @wraps(f)
         def _wrapped_function(*cb_args, **cb_kwargs):
