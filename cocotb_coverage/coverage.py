@@ -195,14 +195,14 @@ class CoverageDB(dict):
         create_top()
         for name_elem_full in self:
             if name_elem_full == 'top':
-                pass
-            else:
                 name_list = name_elem_full.split('.')
                 name_elem = name_list[-1]
                 name_parent = '.'.join(name_list[:-1])
                 if name_parent == '':
                     name_parent = 'top'
                 create_element(name_elem, name_parent, name_elem_full)
+            else:
+                pass
 
         # update total coverage if there was no 'top' in coverage_db
         if xml_db_dict['top'].attrib == {'abs_name': 'top'}:
