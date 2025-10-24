@@ -841,7 +841,7 @@ class CoverCheck(CoverItem):
             else:
                 passed = True if self._f_pass(*cb_args) else None
 
-            if self._decorates_method ^ self._f_fail_is_method:
+            if self._f_fail_is_method ^ self._decorates_method:
                 passed = False if self._f_fail(*cb_args[1:]) else passed
             else:
                 passed = False if self._f_fail(*cb_args) else passed
@@ -858,8 +858,8 @@ class CoverCheck(CoverItem):
 
                 # check threshold callbacks
                 for ii in self._threshold_callbacks:
-                    if (ii > 100 * current_coverage / self.size
-                            and ii <= 100 * self.coverage / self.size):
+                    if (ii <= self.coverage * 100 / self.size
+                            and ii > current_coverage * 100 / self.size):
                         self._threshold_callbacks[ii]()
 
                 # check bins callbacks
