@@ -234,79 +234,6 @@ class CoverItem(object):
     user-defined coverage types.
     """
 
-    def __init__(self, name):
-        self._name = name
-        self._size = 0
-        self._coverage = 0
-        self._parent = None
-        self._children = []
-        self._new_hits = []
-        self._weight = 0
-        self._at_least = 0
-
-        self._threshold_callbacks = {}
-        self._bins_callbacks = {}
-
-        # check if parent exists
-        if "." in name:
-            parent_name = ".".join(name.split(".")[:-1])
-            if not parent_name in coverage_db:
-                CoverItem(name=parent_name)
-
-            self._parent = coverage_db[parent_name]
-            self._parent._children.append(self)
-
-        coverage_db[name] = self
-
-    def _update_coverage(self, coverage):
-        """Update the parent coverage level as requested by derived classes.
-        """
-        current_coverage = self._coverage
-        self._coverage += coverage
-        if self._parent is not None:
-            self._parent._update_coverage(coverage)
-
-        # notify callbacks
-        for ii in self._threshold_callbacks:
-            if (ii > 100 * current_coverage / self.size
-                    and ii <= self.cover_percentage):
-                self._threshold_callbacks[ii]()
-
-    def _update_size(self, size):
-        """Update the parent size as requested by derived classes.
-        """
-        self._size += size
-        if self._parent is not None:
-            self._parent._update_size(size)
-
-    def add_threshold_callback(self, callback, threshold):
-        """Add a threshold callback to the :class:`CoverItem` or any its
-        derived class.
-
-        A callback is called (once) when the threshold is crossed, so that
-        coverage level of this particular cover group (or other object) exceeds
-        defined % value.
-
-        Args:
-            callback (func): a callback function.
-            threshold (int): a callback call threshold (% coverage).
-
-        Examples:
-
-        >>> def notify_threshold():
-        >>>     print("reached 50% coverage!")
-        >>>
-        >>> # add callback to the cover group
-        >>> coverage_db["top.covergroup1"].add_threshold_callback(
-        >>>   notify_threshold, 50
-        >>> )
-        >>> # add callback to the cover point
-        >>> coverage_db["top.covergroup1.coverpoint4"].add_threshold_callback(
-        >>>   notify_threshold, 50
-        >>> )
-        """
-        self._threshold_callbacks[threshold] = callback
-
     def add_bins_callback(self, callback, bins):
         """Add a bins callback to the derived class of the :class:`CoverItem`.
 
@@ -326,31 +253,6 @@ class CoverItem(object):
         >>> )
         """
         self._bins_callbacks[bins] = callback
-
-    @property
-    def size(self):
-        """Return size of the coverage primitive.
-
-        Size of the cover group (or other coverage primitive) is returned. This
-        is a total number of bins associated with assigned weights.
-
-        Returns:
-            int: size of the coverage primitive.
-        """
-        return self._size
-
-    @property
-    def coverage(self):
-        """Return size of the covered bins in the coverage primitive.
-
-        Number of the covered bins in cover group (or other coverage primitive)
-        is returned. This is a number of covered bins associated with assigned
-        weights.
-
-        Returns:
-            int: size of the covered bins.
-        """
-        return self._coverage
 
     @property
     def cover_percentage(self):
@@ -381,6 +283,101 @@ class CoverItem(object):
             coverage[child._name] = child.detailed_coverage
         return coverage
 
+    def __init__(self, name):
+        self._name = name
+        self._size = 0
+        self._coverage = 0
+        self._parent = None
+        self._children = []
+        self._new_hits = []
+        self._weight = 0
+        self._at_least = 0
+
+        self._threshold_callbacks = {}
+        self._bins_callbacks = {}
+
+        # check if parent exists
+        if "." in name:
+            parent_name = ".".join(name.split(".")[:-1])
+            if not parent_name in coverage_db:
+                CoverItem(name=parent_name)
+
+            self._parent = coverage_db[parent_name]
+            self._parent._children.append(self)
+
+        coverage_db[name] = self
+
+    @property
+    def size(self):
+        """Return size of the coverage primitive.
+
+        Size of the cover group (or other coverage primitive) is returned. This
+        is a total number of bins associated with assigned weights.
+
+        Returns:
+            int: size of the coverage primitive.
+        """
+        return self._size
+
+    @property
+    def weight(self):
+        """Return weight of the coverage primitive. Works only for objects
+        deriving from :class:`CoverItem`.
+
+        Returns:
+            int: weight of the coverage primitive.
+        """
+        return self._weight
+
+    def _update_coverage(self, coverage):
+        """Update the parent coverage level as requested by derived classes.
+        """
+        current_coverage = self._coverage
+        self._coverage += coverage
+        if self._parent is not None:
+            self._parent._update_coverage(coverage)
+
+        # notify callbacks
+        for ii in self._threshold_callbacks:
+            if (ii > 100 * current_coverage / self.size
+                    and ii <= self.cover_percentage):
+                self._threshold_callbacks[ii]()
+
+    def add_threshold_callback(self, callback, threshold):
+        """Add a threshold callback to the :class:`CoverItem` or any its
+        derived class.
+
+        A callback is called (once) when the threshold is crossed, so that
+        coverage level of this particular cover group (or other object) exceeds
+        defined % value.
+
+        Args:
+            callback (func): a callback function.
+            threshold (int): a callback call threshold (% coverage).
+
+        Examples:
+
+        >>> def notify_threshold():
+        >>>     print("reached 50% coverage!")
+        >>>
+        >>> # add callback to the cover group
+        >>> coverage_db["top.covergroup1"].add_threshold_callback(
+        >>>   notify_threshold, 50
+        >>> )
+        >>> # add callback to the cover point
+        >>> coverage_db["top.covergroup1.coverpoint4"].add_threshold_callback(
+        >>>   notify_threshold, 50
+        >>> )
+        """
+        self._threshold_callbacks[threshold] = callback
+
+    def _update_size(self, size):
+        """Update the parent size as requested by derived classes.
+        """
+        self._size += size
+        if self._parent is not None:
+            self._parent._update_size(size)
+
     @property
     def new_hits(self):
         """Return bins hit at last sampling event. Works only for objects
@@ -393,14 +390,17 @@ class CoverItem(object):
         return self._new_hits
 
     @property
-    def weight(self):
-        """Return weight of the coverage primitive. Works only for objects
-        deriving from :class:`CoverItem`.
+    def coverage(self):
+        """Return size of the covered bins in the coverage primitive.
+
+        Number of the covered bins in cover group (or other coverage primitive)
+        is returned. This is a number of covered bins associated with assigned
+        weights.
 
         Returns:
-            int: weight of the coverage primitive.
+            int: size of the covered bins.
         """
-        return self._weight
+        return self._coverage
 
     @property
     def at_least(self):
