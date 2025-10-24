@@ -612,7 +612,7 @@ class CoverPoint(CoverItem):
         return self._hits
 
 
-class CoverCross(CoverItem):
+class CoverCross():
     """Class used to create coverage crosses as decorators.
 
     This decorator samples members of the decorated function (its signature).
